@@ -1,3 +1,4 @@
+
 package gr.aegean.icsd.news;
 
 import java.util.ArrayList;
@@ -16,10 +17,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 
-// TODO 1a: δηλώστε ότι η News είναι οντότητα (entity).
+@Entity
 @Table(name = "news")
 public class News {
-    // TODO 1b: πρωτεύον κλειδί (primary key) και αυτόματη παραγωγή με IDENTITY.
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, length = 200)
@@ -28,8 +31,7 @@ public class News {
     @Column(nullable = false, length = 5000)
     private String content;
 
-    // Έτοιμη αντιστοίχιση της υπάρχουσας λίστας (list) τιμών απαρίθμησης (enumeration, enum), όχι σχέση δύο οντοτήτων.
-    // EAGER: οι λίγες κατηγορίες είναι διαθέσιμες και μετά το κλείσιμο του EntityManager.
+    // Έτοιμη αντιστοίχιση της υπάρχουσας λίστας κατηγοριών.
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "news_categories", joinColumns = @JoinColumn(name = "news_id"))
     @OrderColumn(name = "category_order")
@@ -37,15 +39,13 @@ public class News {
     @Column(name = "category", nullable = false, length = 30)
     private List<Category> categories = new ArrayList<>();
 
-    // TODO 1c: αποθήκευση του status ως κείμενο.
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private NewsStatus status;
 
-    // Το Hibernate χρειάζεται προσβάσιμο δομητή (constructor) χωρίς παραμέτρους (parameters).
     protected News() {
     }
 
-    // Τα αναγνωριστικά (identifier) παράγονται πλέον από τη βάση.
     public News(String title, String content, List<Category> categories, NewsStatus status) {
         this.title = title;
         this.content = content;
